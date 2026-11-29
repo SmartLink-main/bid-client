@@ -151,6 +151,7 @@ test('바로가기 세 구분선이 실제로 1.5px 두께로 그려지고 확�
 test('반값 바로가기의 검색 오류를 안내하고 같은 조건으로 재시도한다', async ({ page, isMobile }) => {
   const searchRequests = await prepareLocalApis(page, true)
   await page.goto('/')
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
   const shortcut = page.getByRole('navigation', { name: '주요 서비스 바로가기', exact: true })
     .getByRole('link', { name: '반값 검색', exact: true })
   if (isMobile) await shortcut.tap()
