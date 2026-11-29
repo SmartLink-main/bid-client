@@ -2,6 +2,7 @@
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
+import { correctMainSearchKeywords } from '../lib/main-search-keywords';
 import { BadgePercent, CalendarRange, Landmark, Search, SlidersHorizontal } from 'lucide-react';
 
 const shortcuts = [
@@ -19,8 +20,9 @@ export default function MainPage() {
     event.preventDefault();
     const searchParams = new URLSearchParams();
 
-    if (query.trim()) {
-      searchParams.set('q', query.trim());
+    const keyword = correctMainSearchKeywords(query.trim());
+    if (keyword) {
+      searchParams.set('q', keyword);
     }
 
     navigate(`/search${searchParams.toString() ? `?${searchParams}` : ''}`);
