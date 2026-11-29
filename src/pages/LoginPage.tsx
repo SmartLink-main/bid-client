@@ -7,7 +7,6 @@ import { login } from '../lib/auth';
 import { getKoreanErrorMessage } from '../lib/api';
 import { getSafeInternalReturnTo } from '../lib/navigation';
 import { storeAuthSession } from '../lib/session';
-import KakaoAuthButton from '../components/KakaoAuthButton';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -69,19 +68,6 @@ export default function LoginPage() {
               {loginPrompt}
             </p>
           )}
-
-          <KakaoAuthButton
-            label="카카오 로그인"
-            returnTo={returnTo}
-            rememberMe={keepSignedIn}
-            disabled={isSubmitting}
-          />
-
-          <div className="my-6 flex items-center gap-3" aria-hidden="true">
-            <div className="h-px flex-1 bg-gray-200" />
-            <span className="text-xs font-semibold text-gray-400">또는 아이디로 로그인</span>
-            <div className="h-px flex-1 bg-gray-200" />
-          </div>
 
           <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
             <div>

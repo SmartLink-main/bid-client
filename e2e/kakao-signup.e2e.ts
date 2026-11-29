@@ -65,10 +65,16 @@ function observeAuthRequests(page: Page) {
   return counts
 }
 
+async function startKakaoOAuth(page: Page) {
+  const apiBaseURL = test.info().project.metadata.apiBaseURL as string
+  await page.goto(new URL('/api/v1/oauth/kakao/start?return_to=%2F&remember_me=false', apiBaseURL).href)
+}
+
 async function openKakaoSignup(page: Page, fakeAccountButton: string) {
   await page.goto('/signup')
   await expect(page.getByRole('heading', { name: '계정 만들기' })).toBeVisible()
-  await page.getByRole('button', { name: '카카오 로그인', exact: true }).click()
+  await expect(page.getByRole('button', { name: '카카오 로그인', exact: true })).toHaveCount(0)
+  await startKakaoOAuth(page)
 
   await expect(page.getByRole('heading', { name: '카카오 E2E 제공자' })).toBeVisible()
   const contextResponsePromise = page.waitForResponse((response) => (
@@ -201,7 +207,8 @@ test.describe('카카오 휴대폰 보완 가입 브라우저 E2E', () => {
     await expect(page).toHaveURL('/')
     await page.goto('/login')
     await expect(page.getByRole('heading', { name: '환영합니다' })).toBeVisible()
-    await page.getByRole('button', { name: '카카오 로그인', exact: true }).click()
+    await expect(page.getByRole('button', { name: '카카오 로그인', exact: true })).toHaveCount(0)
+    await startKakaoOAuth(page)
     await expect(page.getByRole('heading', { name: '카카오 E2E 제공자' })).toBeVisible()
 
     const secondExchangeResponsePromise = page.waitForResponse((response) => (
@@ -360,7 +367,8 @@ test.describe('카카오 휴대폰 보완 가입 브라우저 E2E', () => {
     await expect(loginLink).toBeVisible()
     await loginLink.click()
     await expect(page).toHaveURL('/login')
-    await page.getByRole('button', { name: '카카오 로그인', exact: true }).click()
+    await expect(page.getByRole('button', { name: '카카오 로그인', exact: true })).toHaveCount(0)
+    await startKakaoOAuth(page)
     await expect(page.getByRole('heading', { name: '카카오 E2E 제공자' })).toBeVisible()
     const reloginResponsePromise = page.waitForResponse((response) => (
       apiPath(response) === '/api/v1/oauth/kakao/exchange' &&
@@ -563,7 +571,8 @@ test.describe('카카오 휴대폰 보완 가입 브라우저 E2E', () => {
     await expect(loginLink).toBeVisible()
     await loginLink.click()
     await expect(page).toHaveURL('/login')
-    await page.getByRole('button', { name: '카카오 로그인', exact: true }).click()
+    await expect(page.getByRole('button', { name: '카카오 로그인', exact: true })).toHaveCount(0)
+    await startKakaoOAuth(page)
     await expect(page.getByRole('heading', { name: '카카오 E2E 제공자' })).toBeVisible()
     const reloginResponsePromise = page.waitForResponse((response) => (
       apiPath(response) === '/api/v1/oauth/kakao/exchange' &&

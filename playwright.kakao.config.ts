@@ -71,6 +71,7 @@ const webServer: WebServerConfig[] = [
 export default defineConfig({
   testDir: './e2e',
   testMatch: 'kakao-signup.e2e.ts',
+  metadata: { apiBaseURL },
   outputDir: 'test-results/playwright-kakao',
   fullyParallel: false,
   workers: 1,

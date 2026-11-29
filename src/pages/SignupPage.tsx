@@ -6,7 +6,6 @@ import { login, requestSignupSmsCode, signup, verifySignupSmsCode } from '../lib
 import { ApiError, getKoreanErrorMessage } from '../lib/api';
 import { storeAuthSession } from '../lib/session';
 import { useCountdown } from '../hooks/useCountdown';
-import KakaoAuthButton from '../components/KakaoAuthButton';
 
 const LOGIN_ID_MIN_LENGTH = 4;
 const LOGIN_ID_MAX_LENGTH = 20;
@@ -260,18 +259,6 @@ export default function SignupPage() {
           <div className="text-center mb-10">
             <h1 className="text-3xl font-bold text-gray-800 tracking-tight">계정 만들기</h1>
             <p className="text-gray-500 mt-3 text-sm leading-relaxed">bid의 회원이 되어 다양한 경매 정보를 누려보세요.</p>
-          </div>
-
-          <KakaoAuthButton
-            label="카카오 로그인"
-            returnTo="/"
-            disabled={isSubmitting}
-          />
-
-          <div className="my-7 flex items-center gap-3" aria-hidden="true">
-            <div className="h-px flex-1 bg-gray-200" />
-            <span className="text-xs font-semibold text-gray-400">또는 휴대폰으로 가입</span>
-            <div className="h-px flex-1 bg-gray-200" />
           </div>
 
           <form className="flex flex-col gap-6" onSubmit={handleSubmit} noValidate>
