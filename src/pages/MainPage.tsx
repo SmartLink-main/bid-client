@@ -26,10 +26,6 @@ export default function MainPage() {
     navigate(`/search${searchParams.toString() ? `?${searchParams}` : ''}`);
   };
 
-  const goToRecommendedSearch = (params: Record<string, string>) => {
-    navigate(`/search?${new URLSearchParams(params)}`);
-  };
-
   return (
     <Layout>
       <div className="flex-grow flex flex-col items-center justify-center w-full pt-10 pb-16 md:pt-12 md:pb-20">
@@ -56,12 +52,12 @@ export default function MainPage() {
 
         </form>
 
-        {/* 추천 검색어 태그들 */}
+        {/* 검색어 예시 */}
         <div className="flex flex-wrap justify-center gap-2 mt-8 px-4">
-          <button onClick={() => goToRecommendedSearch({ q: '서울 아파트' })} className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-sm text-gray-600 hover:bg-gray-100 transition-colors"># 서울 아파트</button>
-          <button onClick={() => goToRecommendedSearch({ min_failed_count: '2', sort_by: 'failed_count_desc' })} className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-sm text-gray-600 hover:bg-gray-100 transition-colors"># 유찰 2회 이상</button>
-          <button onClick={() => goToRecommendedSearch({ q: '서울 다세대' })} className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-sm text-gray-600 hover:bg-gray-100 transition-colors"># 서울 다세대/빌라</button>
-          <button onClick={() => goToRecommendedSearch({ status: '신건' })} className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-sm text-gray-600 hover:bg-gray-100 transition-colors"># 신건</button>
+          <span className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-sm text-gray-600"># 서울 아파트</span>
+          <span className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-sm text-gray-600"># 서울중앙지방법원</span>
+          <span className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-sm text-gray-600"># 서울 다세대</span>
+          <span className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-sm text-gray-600"># 2026타경1234</span>
         </div>
 
         <div className="mt-10 w-full max-w-[42rem] px-4">
