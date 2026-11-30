@@ -26,6 +26,7 @@ const MembershipPage = lazy(() => import('./pages/MembershipPage'));
 const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage'));
 const AdminInquiriesPage = lazy(() => import('./pages/AdminInquiriesPage'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
+const UserGuidePage = lazy(() => import('./pages/UserGuidePage'));
 const SystemStatusPage = lazy(() => import('./pages/SystemStatusPage'));
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage'));
 const KakaoAuthCallbackPage = lazy(() => import('./pages/KakaoAuthCallbackPage'));
@@ -150,6 +151,7 @@ function AppRoutes() {
         )}
       />
       <Route path="/data-licenses" element={<DataLicensesPage />} />
+      <Route path="/guide" element={<UserGuidePage />} />
       <Route path="/terms-of-service" element={<ServiceTermsPage />} />
       <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
       <Route

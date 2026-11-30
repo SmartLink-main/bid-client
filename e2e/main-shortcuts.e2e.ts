@@ -5,6 +5,7 @@ const shortcuts = [
   { label: '경매 일정', href: '/schedules', heading: '경매 공고 일정' },
   { label: '반값 검색', href: '/search?half_price=true', heading: '검색 결과' },
   { label: '상세 검색', href: '/advanced-search', heading: '경매 종합 상세검색' },
+  { label: '이용안내', href: '/guide', heading: '이용안내' },
 ]
 
 async function prepareLocalApis(page: Page, failFirstSearch = false) {
@@ -39,7 +40,7 @@ async function prepareLocalApis(page: Page, failFirstSearch = false) {
   return searchRequests
 }
 
-test('메인 바로가기 네 개를 화면 크기에 맞게 표시하고 각 화면으로 이동한다', async ({ page, isMobile }, testInfo) => {
+test('메인 바로가기 다섯 개를 화면 크기에 맞게 표시하고 각 화면으로 이동한다', async ({ page, isMobile }, testInfo) => {
   const searchRequests = await prepareLocalApis(page)
   await page.goto('/')
 
@@ -70,8 +71,9 @@ test('메인 바로가기 네 개를 화면 크기에 맞게 표시하고 각 �
   expect(Math.abs(layout.links[2].top - layout.links[3].top)).toBeLessThanOrEqual(1)
   if (isMobile) {
     expect(layout.links[2].top).toBeGreaterThan(layout.links[0].top)
+    expect(layout.links[4].top).toBeGreaterThan(layout.links[2].top)
   } else {
-    expect(Math.abs(layout.links[0].top - layout.links[3].top)).toBeLessThanOrEqual(1)
+    expect(Math.abs(layout.links[0].top - layout.links[4].top)).toBeLessThanOrEqual(1)
   }
   const screenshotPath = testInfo.outputPath(`main-shortcuts-${isMobile ? 'mobile' : 'desktop'}.png`)
   await page.screenshot({ path: screenshotPath, fullPage: true })
@@ -97,8 +99,8 @@ test('메인 바로가기 네 개를 화면 크기에 맞게 표시하고 각 �
   }
 })
 
-test('바로가기 세 구분선이 실제로 1.5px 두께로 그려지고 확대해도 동일하다', async ({ page, isMobile }, testInfo) => {
-  test.skip(isMobile, '데스크톱의 세 세로 구분선을 비교한다')
+test('바로가기 구분선이 실제로 1.5px 두께로 그려지고 확대해도 동일하다', async ({ page, isMobile }, testInfo) => {
+  test.skip(isMobile, '데스크톱의 세로 구분선을 비교한다')
   await prepareLocalApis(page)
   await page.goto('/')
   await page.evaluate(() => document.fonts.ready)
@@ -113,7 +115,7 @@ test('바로가기 세 구분선이 실제로 1.5px 두께로 그려지고 확�
         return { x, y: Math.floor(y + height / 2), color: getComputedStyle(element).stroke }
       }),
     )
-    expect(lines).toHaveLength(3)
+    expect(lines).toHaveLength(shortcuts.length - 1)
     const screenshot = await page.screenshot()
     await testInfo.attach(`dividers-${zoom * 100}%`, { body: screenshot, contentType: 'image/png' })
     // Sum pixel coverage, including antialiasing, to catch both unequal and rounded-down strokes.
@@ -144,7 +146,7 @@ test('바로가기 세 구분선이 실제로 1.5px 두께로 그려지고 확�
     for (const thickness of strokes) {
       expect(Math.abs(thickness - 1.5 * zoom), `실제 두께 ${thickness}, 확대 ${zoom}`).toBeLessThan(0.12)
     }
-    expect(Math.max(...strokes) - Math.min(...strokes), `세 선의 두께 차이, 확대 ${zoom}`).toBeLessThan(0.12)
+    expect(Math.max(...strokes) - Math.min(...strokes), `구분선 두께 차이, 확대 ${zoom}`).toBeLessThan(0.12)
   }
 })
 

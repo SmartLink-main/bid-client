@@ -3,13 +3,14 @@ import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { correctMainSearchKeywords } from '../lib/main-search-keywords';
-import { BadgePercent, CalendarRange, Landmark, Search, SlidersHorizontal } from 'lucide-react';
+import { BadgePercent, CalendarRange, Info, Landmark, Search, SlidersHorizontal } from 'lucide-react';
 
 const shortcuts = [
   { label: '법원 검색', to: '/court-search', icon: Landmark },
   { label: '경매 일정', to: '/schedules', icon: CalendarRange },
   { label: '반값 검색', to: '/search?half_price=true', icon: BadgePercent },
   { label: '상세 검색', to: '/advanced-search', icon: SlidersHorizontal },
+  { label: '이용안내', to: '/guide', icon: Info },
 ];
 
 export default function MainPage() {
@@ -62,31 +63,32 @@ export default function MainPage() {
           <span className="px-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-sm text-gray-600"># 2026타경1234</span>
         </div>
 
-        <div className="mt-10 w-full max-w-[42rem] px-4">
-          <nav aria-label="주요 서비스 바로가기" className="relative grid grid-cols-2 gap-1 rounded-[28px] border border-gray-200 bg-slate-50 p-2 shadow-[0_2px_6px_rgba(15,23,42,0.08)] sm:grid-cols-4 sm:rounded-full">
+        <div className="mt-10 w-full max-w-3xl px-4">
+          <nav aria-label="주요 서비스 바로가기" className="relative grid grid-cols-2 gap-1 rounded-[28px] border border-gray-200 bg-slate-50 p-2 shadow-[0_2px_6px_rgba(15,23,42,0.08)] sm:grid-cols-5 sm:rounded-full">
             {/* SVG preserves fractional stroke widths that CSS borders round to whole pixels. */}
             <span aria-hidden="true" className="pointer-events-none absolute inset-2 stroke-slate-300/60 [stroke-width:1.5px]">
-              <svg data-divider-axis="vertical" className="absolute inset-x-0 top-4 h-[calc(100%-2rem)] w-full overflow-visible">
-                {[25, 50, 75].map((position) => (
+              <svg data-divider-axis="vertical" className="absolute inset-x-0 top-4 hidden h-[calc(100%-2rem)] w-full overflow-visible sm:block">
+                {[20, 40, 60, 80].map((position) => (
                   <line
                     key={position}
                     x1={`${position}%`}
                     x2={`${position}%`}
                     y1="0"
                     y2="100%"
-                    className={position === 50 ? undefined : 'hidden sm:block'}
                   />
                 ))}
               </svg>
-              <svg className="absolute inset-x-4 top-1/2 h-px w-[calc(100%-2rem)] overflow-visible sm:hidden">
-                <line x1="0" x2="100%" y1="0" y2="0" />
+              <svg className="absolute inset-x-4 h-full w-[calc(100%-2rem)] overflow-visible sm:hidden">
+                <line x1="50%" x2="50%" y1="8%" y2="59%" />
+                <line x1="0" x2="100%" y1="33.333%" y2="33.333%" />
+                <line x1="0" x2="100%" y1="66.667%" y2="66.667%" />
               </svg>
             </span>
             {shortcuts.map(({ label, to, icon: Icon }) => (
               <Link
                 key={to}
                 to={to}
-                className="group flex min-h-[64px] items-center justify-center gap-2.5 rounded-full px-2 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="group flex min-h-[64px] items-center justify-center gap-2.5 rounded-full px-2 py-3 text-sm font-semibold text-slate-700 transition-colors last:col-span-2 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:last:col-span-1"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 transition-colors group-hover:bg-blue-100">
                   <Icon aria-hidden="true" className="h-5 w-5" />

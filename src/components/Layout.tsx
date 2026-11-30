@@ -302,7 +302,7 @@ export default function Layout({ children, fullHeight = false }: LayoutProps) {
           <Link to="/support" className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg text-gray-700 font-medium transition-colors group" onClick={toggleSidebar}>
             <Headphones className="w-5 h-5 text-gray-400 group-hover:text-gray-600" /> 1:1 문의
           </Link>
-          <Link to="#" className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg text-gray-700 font-medium transition-colors group">
+          <Link to="/guide" className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg text-gray-700 font-medium transition-colors group" onClick={toggleSidebar}>
             <Info className="w-5 h-5 text-gray-400 group-hover:text-gray-600" /> 이용안내
           </Link>
           {isAdmin && (

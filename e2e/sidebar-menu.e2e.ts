@@ -264,8 +264,6 @@ test.describe('모바일 터치 메뉴', () => {
     await expect(page.getByRole('dialog', { name: '전체 메뉴', exact: true })).toBeVisible()
     await drawer.getByText('경매 검색', { exact: true }).tap()
     await expect(drawer).toHaveAttribute('aria-hidden', 'false')
-    await drawer.getByRole('link', { name: '이용안내', exact: true }).tap()
-    await expect(drawer).toHaveAttribute('aria-hidden', 'false')
     await expect(opener).toHaveAttribute('aria-expanded', 'true')
 
     await page.getByTestId('sidebar-backdrop').tap({ position: { x: 10, y: 100 } })
@@ -279,5 +277,20 @@ test.describe('모바일 터치 메뉴', () => {
     await page.getByRole('button', { name: '전체 메뉴 닫기' }).tap()
     await expect(drawer).toHaveAttribute('aria-hidden', 'true')
     await expect(opener).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  test('이용안내를 누르면 메뉴가 닫히고 안내 화면이 열린다', async ({ page }) => {
+    await visitHome(page)
+    await page.getByRole('button', { name: '전체 메뉴 열기' }).tap()
+    await page.getByRole('link', { name: '이용안내', exact: true }).tap()
+
+    await expect(page).toHaveURL(/\/guide$/)
+    await expect(page.getByTestId('sidebar-drawer')).toHaveAttribute('aria-hidden', 'true')
+    await expect(page.getByRole('heading', { name: '이용안내', exact: true })).toBeVisible()
+    const captures = page.locator('ol figure img')
+    await expect(captures).toHaveCount(4)
+    await expect.poll(() => captures.evaluateAll((images) =>
+      images.every((image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0),
+    )).toBe(true)
   })
 })
