@@ -281,11 +281,12 @@ test.describe('모바일 터치 메뉴', () => {
 
   test('이용안내를 누르면 메뉴가 닫히고 안내 화면이 열린다', async ({ page }) => {
     await visitHome(page)
+    const drawer = page.getByTestId('sidebar-drawer')
     await page.getByRole('button', { name: '전체 메뉴 열기' }).tap()
-    await page.getByRole('link', { name: '이용안내', exact: true }).tap()
+    await drawer.getByRole('link', { name: '이용안내', exact: true }).tap()
 
     await expect(page).toHaveURL(/\/guide$/)
-    await expect(page.getByTestId('sidebar-drawer')).toHaveAttribute('aria-hidden', 'true')
+    await expect(drawer).toHaveAttribute('aria-hidden', 'true')
     await expect(page.getByRole('heading', { name: '이용안내', exact: true })).toBeVisible()
     const captures = page.locator('ol figure img')
     await expect(captures).toHaveCount(4)
