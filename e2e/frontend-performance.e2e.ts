@@ -55,10 +55,10 @@ const PUBLIC_ROUTES: RouteCase[] = [
   { name: '경매 일정', path: '/schedules', readyText: '경매 공고 일정', discoverLinkPrefix: '/schedules/' },
   { name: '자연어 검색', path: '/question-search', readyText: '원하는 경매 물건을 문장으로 찾아보세요' },
   { name: '검색 결과', path: '/search', readyText: '검색 결과', discoverLinkPrefix: '/goods/' },
-  { name: '시스템 상태', path: '/system-status', readyText: '시스템 상태' },
 ]
 
 const PROTECTED_ROUTES: RouteCase[] = [
+  { name: '시스템 상태 비로그인 보호', path: '/system-status', readyText: '환영합니다', expectedPath: '/login' },
   { name: '관심물건 비로그인 보호', path: '/favorites', readyText: '환영합니다', expectedPath: '/login' },
   { name: '내 계정 비로그인 보호', path: '/account', readyText: '환영합니다', expectedPath: '/login' },
   { name: '회원관리 비로그인 보호', path: '/admin/users', readyText: '환영합니다', expectedPath: '/login' },

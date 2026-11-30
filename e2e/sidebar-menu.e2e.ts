@@ -50,7 +50,7 @@ test('AI 검색 메뉴를 제거하고 홈 키워드 검색은 유지한다', as
   await expect(page.getByRole('heading', { name: '검색 결과', exact: true })).toBeVisible()
 })
 
-test('통합 고객지원 메뉴와 푸터에서 시스템 상태를 유지한다', async ({ page }) => {
+test('비로그인 방문자에게 시스템 상태 링크를 숨기고 직접 접근을 보호한다', async ({ page }) => {
   await openSidebar(page)
 
   const customerSupportItems = await page.getByText('고객지원', { exact: true }).evaluate((heading) => {
@@ -63,12 +63,36 @@ test('통합 고객지원 메뉴와 푸터에서 시스템 상태를 유지한�
     return labels
   })
 
-  expect(customerSupportItems).toEqual(['1:1 문의', '이용안내', '시스템 상태'])
+  expect(customerSupportItems).toEqual(['1:1 문의', '이용안내'])
   const systemStatusLinks = page.getByRole('link', { name: '시스템 상태', exact: true })
-  await expect(systemStatusLinks).toHaveCount(2)
-  await expect(systemStatusLinks.first()).toHaveAttribute('href', '/system-status')
+  await expect(systemStatusLinks).toHaveCount(0)
   await expect(page.getByRole('link', { name: '1:1 문의', exact: true })).toHaveAttribute('href', '/support')
+  await page.goto('/system-status')
+  await expect(page).toHaveURL(/\/login$/)
 })
+
+for (const accessGroup of ['general', 'admin'] as const) {
+  test(`시스템 상태 직접 접근을 ${accessGroup} 권한에 맞게 처리한다`, async ({ page }) => {
+    await page.route('**/api/v1/refresh', (route) => route.fulfill({
+      json: {
+        access_token: 'test-access-token',
+        expires_in: 900,
+        refresh_expires_in: 3600,
+        user: { name: '테스트 회원', access_group: accessGroup },
+      },
+    }))
+    await page.route('**/api/v1/health', (route) => route.fulfill({ json: { status: 'ok' } }))
+
+    await page.goto('/system-status')
+    if (accessGroup === 'admin') {
+      await expect(page.getByRole('heading', { name: '시스템 상태' })).toBeVisible()
+      await expect(page.getByText('API 정상 응답')).toBeVisible()
+    } else {
+      await expect(page).toHaveURL((url) => url.pathname === '/')
+      await expect(page.getByRole('link', { name: '시스템 상태', exact: true })).toHaveCount(0)
+    }
+  })
+}
 
 test('NPL 메뉴와 이전 화면을 제거하고 특수물건검색을 유지한다', async ({ page }) => {
   await openSidebar(page)

@@ -51,10 +51,12 @@ function PublicOnlyRoute({
 function AuthenticatedRoute({
   children,
   isInitializingSession,
+  requireAdmin = false,
   message = '관심물건과 내 계정 기능은 로그인 후 이용할 수 있습니다.',
 }: {
   children: ReactNode;
   isInitializingSession: boolean;
+  requireAdmin?: boolean;
   message?: string;
 }) {
   const authSession = useAuthSession();
@@ -66,7 +68,11 @@ function AuthenticatedRoute({
       </div>
     );
   }
-  return authSession ? children : (
+  if (authSession) {
+    const user = authSession.user as { access_group?: string };
+    return requireAdmin && user.access_group !== 'admin' ? <Navigate to="/" replace /> : children;
+  }
+  return (
     <Navigate
       to="/login"
       replace
@@ -130,7 +136,18 @@ function AppRoutes() {
       <Route path="/question-search" element={<QuestionGoodsPage />} />
       <Route path="/search" element={<SearchResultsPage />} />
       <Route path="/goods/:auctionGoodsId" element={<GoodsDetailPage />} />
-      <Route path="/system-status" element={<SystemStatusPage />} />
+      <Route
+        path="/system-status"
+        element={(
+          <AuthenticatedRoute
+            isInitializingSession={isInitializingSession}
+            requireAdmin
+            message="시스템 상태는 관리자 계정으로 로그인한 뒤 이용할 수 있습니다."
+          >
+            <SystemStatusPage />
+          </AuthenticatedRoute>
+        )}
+      />
       <Route path="/data-licenses" element={<DataLicensesPage />} />
       <Route path="/terms-of-service" element={<ServiceTermsPage />} />
       <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />

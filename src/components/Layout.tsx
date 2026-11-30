@@ -144,7 +144,9 @@ export default function Layout({ children, fullHeight = false }: LayoutProps) {
             <Link to="/terms-of-service" className="hover:text-gray-600 transition-colors">이용약관</Link>
             <Link to="/privacy-policy" className="hover:text-gray-600 transition-colors">개인정보처리방침</Link>
             <Link to="/data-licenses" className="hover:text-gray-600 transition-colors">지도·데이터 출처</Link>
-            <Link to="/system-status" className="hover:text-gray-600 transition-colors">시스템 상태</Link>
+            {isAdmin && (
+              <Link to="/system-status" className="hover:text-gray-600 transition-colors">시스템 상태</Link>
+            )}
           </div>
           <p className="mt-2 md:mt-0">&copy; 2026 bid. 별도 고지된 제3자 콘텐츠 제외.</p>
         </div>
@@ -298,9 +300,11 @@ export default function Layout({ children, fullHeight = false }: LayoutProps) {
           <Link to="#" className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg text-gray-700 font-medium transition-colors group">
             <Info className="w-5 h-5 text-gray-400 group-hover:text-gray-600" /> 이용안내
           </Link>
-          <Link to="/system-status" className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg text-gray-700 font-medium transition-colors group" onClick={toggleSidebar}>
-            <Activity className="w-5 h-5 text-gray-400 group-hover:text-gray-600" /> 시스템 상태
-          </Link>
+          {isAdmin && (
+            <Link to="/system-status" className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg text-gray-700 font-medium transition-colors group" onClick={toggleSidebar}>
+              <Activity className="w-5 h-5 text-gray-400 group-hover:text-gray-600" /> 시스템 상태
+            </Link>
+          )}
 
         </div>
       </div>
