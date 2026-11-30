@@ -75,12 +75,12 @@ export default function Layout({ children, fullHeight = false }: LayoutProps) {
       
       {/* 상단 헤더 */}
       <header className={`flex justify-center w-full z-10 bg-white shadow-sm relative ${fullHeight ? 'shrink-0' : ''}`}>
-        <div className="w-full max-w-7xl flex justify-between items-center px-3 py-4 sm:px-6 md:px-10">
-          <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
-            <Gavel className="w-8 h-8 text-blue-900" />
-            <span className="text-3xl font-extrabold text-blue-900 tracking-tighter">bid</span>
+        <div className="w-full max-w-7xl flex justify-between items-center px-2 py-4 min-[360px]:px-3 sm:px-6 md:px-10">
+          <Link to="/" className="flex items-center gap-1 min-[360px]:gap-2 hover:opacity-80 transition-opacity shrink-0">
+            <Gavel className="size-6 min-[360px]:size-8 text-blue-900" />
+            <span className="text-2xl min-[360px]:text-3xl font-extrabold text-blue-900 tracking-tighter">bid</span>
           </Link>
-          <nav className="flex items-center gap-2 md:gap-4">
+          <nav className="flex items-center gap-1 min-[360px]:gap-2 md:gap-4">
             {isSignedIn && (
                 <Link
                   to="/favorites"
@@ -90,7 +90,7 @@ export default function Layout({ children, fullHeight = false }: LayoutProps) {
                   <Heart className="h-5 w-5" />
                 </Link>
             )}
-            <Link to="/membership" className="rounded-lg px-2 py-2 text-sm font-medium whitespace-nowrap text-blue-700 transition-colors hover:bg-blue-50 sm:px-3">
+            <Link to="/membership" className="rounded-lg px-1 py-2 text-sm font-medium whitespace-nowrap text-blue-700 min-[360px]:px-2 transition-colors hover:bg-blue-50 sm:px-3">
               회원요금제
             </Link>
             {isSignedIn ? (
@@ -104,7 +104,7 @@ export default function Layout({ children, fullHeight = false }: LayoutProps) {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="px-5 py-2 text-sm md:text-base font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm inline-block text-center shrink-0"
+                  className="px-2 py-2 text-sm whitespace-nowrap sm:px-5 md:text-base font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm inline-block text-center shrink-0"
                 >
                   로그아웃
                 </button>
