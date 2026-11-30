@@ -16,6 +16,7 @@ import GoodsDocumentsSection from '../components/GoodsDocumentsSection'
 import SaleSpecificationTenantDates from '../components/SaleSpecificationTenantDates'
 import GoodsSaleAreasSection from '../components/GoodsSaleAreasSection'
 import GoodsLocationSection from '../components/GoodsLocationSection'
+import GoodsAiSummary from '../components/GoodsAiSummary'
 import GoodsAppraisalContent from '../components/GoodsAppraisalContent'
 import { goodsScheduleLabels } from '../lib/goods-detail-display'
 import { orderGoodsPhotos } from '../lib/goods-photo-display'
@@ -414,7 +415,7 @@ export default function GoodsDetailPage() {
                 </div>
               </section>
 
-              <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+              <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)_minmax(0,1.35fr)]">
                 <div className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
                   <dl className={`grid flex-1 content-between gap-4 sm:grid-cols-2 md:grid-cols-1 ${scheduleLabels?.notice ? 'lg:grid-cols-2' : ''}`}>
                     <div className="relative pl-6">
@@ -448,6 +449,7 @@ export default function GoodsDetailPage() {
                   )}
                 </div>
                 <GoodsLocationSection location={detail.location} address={summary.address} />
+                <GoodsAiSummary />
               </div>
 
               <GoodsSaleAreasSection areas={detail.sale_areas} />

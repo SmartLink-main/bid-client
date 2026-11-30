@@ -22,6 +22,7 @@ const SchedulePage = lazy(() => import('./pages/SchedulePage'));
 const AuctionScheduleDetailPage = lazy(() => import('./pages/AuctionScheduleDetailPage'));
 const QuestionGoodsPage = lazy(() => import('./pages/QuestionGoodsPage'));
 const AccountPage = lazy(() => import('./pages/AccountPage'));
+const MembershipPage = lazy(() => import('./pages/MembershipPage'));
 const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage'));
 const AdminInquiriesPage = lazy(() => import('./pages/AdminInquiriesPage'));
 const SupportPage = lazy(() => import('./pages/SupportPage'));
@@ -156,6 +157,17 @@ function AppRoutes() {
         element={(
           <AuthenticatedRoute isInitializingSession={isInitializingSession}>
             <FavoritesPage />
+          </AuthenticatedRoute>
+        )}
+      />
+      <Route
+        path="/membership"
+        element={(
+          <AuthenticatedRoute
+            isInitializingSession={isInitializingSession}
+            message="회원요금제를 보려면 로그인해 주세요."
+          >
+            <MembershipPage />
           </AuthenticatedRoute>
         )}
       />

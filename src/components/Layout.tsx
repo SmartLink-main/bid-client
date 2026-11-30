@@ -75,21 +75,26 @@ export default function Layout({ children, fullHeight = false }: LayoutProps) {
       
       {/* 상단 헤더 */}
       <header className={`flex justify-center w-full z-10 bg-white shadow-sm relative ${fullHeight ? 'shrink-0' : ''}`}>
-        <div className="w-full max-w-7xl flex justify-between items-center px-6 py-4 md:px-10">
+        <div className="w-full max-w-7xl flex justify-between items-center px-3 py-4 sm:px-6 md:px-10">
           <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0">
             <Gavel className="w-8 h-8 text-blue-900" />
             <span className="text-3xl font-extrabold text-blue-900 tracking-tighter">bid</span>
           </Link>
           <nav className="flex items-center gap-2 md:gap-4">
-            {isSignedIn ? (
-              <>
+            {isSignedIn && (
                 <Link
                   to="/favorites"
                   aria-label="관심물건"
-                  className="hidden rounded-lg p-2 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 sm:inline-flex"
+                  className="inline-flex rounded-lg p-2 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
                 >
                   <Heart className="h-5 w-5" />
                 </Link>
+            )}
+            <Link to="/membership" className="rounded-lg px-2 py-2 text-sm font-medium whitespace-nowrap text-blue-700 transition-colors hover:bg-blue-50 sm:px-3">
+              회원요금제
+            </Link>
+            {isSignedIn ? (
+              <>
                 <Link
                   to="/account"
                   className="hidden px-3 py-2 text-sm font-bold text-slate-600 transition-colors hover:text-blue-800 sm:inline-block"
@@ -106,10 +111,10 @@ export default function Layout({ children, fullHeight = false }: LayoutProps) {
               </>
             ) : (
               <>
-                <Link to="/login" className="px-4 py-2 text-sm md:text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors">
+                <Link to="/login" className="px-2 py-2 text-sm whitespace-nowrap sm:px-4 md:text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors">
                   로그인
                 </Link>
-                <Link to="/signup" className="px-5 py-2 text-sm md:text-base font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm inline-block text-center shrink-0">
+                <Link to="/signup" className="px-2 py-2 text-sm whitespace-nowrap sm:px-5 md:text-base font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm inline-block text-center shrink-0">
                   회원가입
                 </Link>
               </>
@@ -124,7 +129,7 @@ export default function Layout({ children, fullHeight = false }: LayoutProps) {
               onPointerLeave={cancelSidebarHover}
               onPointerCancel={cancelSidebarHover}
               onClick={openSidebar}
-              className="p-3 -my-1 ml-1 md:ml-2 text-gray-600 hover:text-blue-900 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 sm:p-3 -my-1 md:ml-2 text-gray-600 hover:text-blue-900 hover:bg-gray-100 rounded-lg transition-colors"
             >
               <Menu className="w-6 h-6 md:w-7 md:h-7" />
             </button>
