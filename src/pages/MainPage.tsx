@@ -3,13 +3,13 @@ import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { correctMainSearchKeywords } from '../lib/main-search-keywords';
-import { BadgePercent, CalendarRange, Info, Landmark, Search, SlidersHorizontal } from 'lucide-react';
+import { BadgePercent, Building2, Info, Landmark, Map, Search } from 'lucide-react';
 
 const shortcuts = [
   { label: '법원 검색', to: '/court-search', icon: Landmark },
-  { label: '경매 일정', to: '/schedules', icon: CalendarRange },
+  { label: '용도별 검색', to: '/type-search', icon: Building2 },
   { label: '반값 검색', to: '/search?half_price=true', icon: BadgePercent },
-  { label: '상세 검색', to: '/advanced-search', icon: SlidersHorizontal },
+  { label: '지도 영역 검색', to: '/map-search', icon: Map },
   { label: '이용안내', to: '/guide', icon: Info },
 ];
 

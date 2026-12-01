@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 
 const shortcuts = [
   { label: '법원 검색', href: '/court-search', heading: '법원별검색' },
-  { label: '경매 일정', href: '/schedules', heading: '경매 공고 일정' },
+  { label: '용도별 검색', href: '/type-search', heading: '물건종류 검색' },
   { label: '반값 검색', href: '/search?half_price=true', heading: '검색 결과' },
-  { label: '상세 검색', href: '/advanced-search', heading: '경매 종합 상세검색' },
+  { label: '지도 영역 검색', href: '/map-search', heading: '지도 영역 경매물건 찾기' },
   { label: '이용안내', href: '/guide', heading: '이용안내' },
 ]
 
