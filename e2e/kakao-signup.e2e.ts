@@ -115,8 +115,10 @@ async function loginWithPassword(page: Page, loginId: string, password: string) 
     response.request().method() === 'POST'
   ))
   await page.getByRole('button', { name: '로그인', exact: true }).click()
-  expect((await loginResponsePromise).status()).toBe(200)
+  const loginResponse = await loginResponsePromise
+  expect(loginResponse.status()).toBe(200)
   await expect(page).toHaveURL('/')
+  return loginResponse
 }
 
 test.describe('카카오 휴대폰 보완 가입 브라우저 E2E', () => {
@@ -354,7 +356,7 @@ test.describe('카카오 휴대폰 보완 가입 브라우저 E2E', () => {
     const accountInfo = page.getByRole('region', { name: '회원 정보' })
     await expect(accountInfo.getByText('기존 번호 회원', { exact: true })).toBeVisible()
     await expect(accountInfo.getByText(COLLISION_LOGIN_ID, { exact: true })).toBeVisible()
-    await expect(page.getByText('카카오 로그인이 연결되어 있습니다.')).toBeVisible()
+    await expect(page.getByRole('button', { name: '카카오 재인증 후 탈퇴' })).toBeVisible()
     expect(requests).toEqual({
       smsRequest: 0,
       smsVerify: 0,
@@ -512,25 +514,28 @@ test.describe('카카오 휴대폰 보완 가입 브라우저 E2E', () => {
   })
 
   test('로그인된 계정은 만료 콜백에서도 세션을 보존하고 카카오 연결·재인증 탈퇴를 완료한다', async ({ page }) => {
-    await page.goto('/login')
-    await page.getByLabel('아이디', { exact: true }).fill(SETTINGS_LINK_LOGIN_ID)
-    await page.getByLabel('비밀번호', { exact: true }).fill(SETTINGS_LINK_PASSWORD)
-    await page.getByRole('button', { name: '로그인', exact: true }).click()
-    await expect(page).toHaveURL('/')
+    const loginResponse = await loginWithPassword(page, SETTINGS_LINK_LOGIN_ID, SETTINGS_LINK_PASSWORD)
+    const { access_token } = await loginResponse.json() as { access_token: string }
+    const clientOrigin = new URL(page.url()).origin
+    const linkStartUrl = new URL('/api/v1/oauth/kakao/link/start', loginResponse.url()).href
     await page.goto('/account')
+    await expect(page.getByRole('region', { name: '회원 정보' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '카카오 로그인 연결' })).toHaveCount(0)
 
-    const linkSection = page.locator('section').filter({
-      has: page.getByRole('heading', { name: '카카오 로그인 연결' }),
+    const requestLinkStart = (password: string) => page.request.post(linkStartUrl, {
+      headers: { Origin: clientOrigin, Authorization: `Bearer ${access_token}` },
+      data: { password, return_to: '/account' },
     })
-    const currentPassword = linkSection.getByLabel('현재 비밀번호')
-    await currentPassword.fill('WrongSettings!2026')
-    const rejectedStartPromise = page.waitForResponse((response) => (
-      apiPath(response) === '/api/v1/oauth/kakao/link/start' &&
-      response.request().method() === 'POST'
-    ))
-    await linkSection.getByRole('button', { name: '카카오 계정 연결' }).click()
-    expect((await rejectedStartPromise).status()).toBe(401)
-    await expect(page.getByRole('alert')).toContainText('현재 비밀번호가 올바르지 않습니다.')
+    const rejected = await requestLinkStart('WrongSettings!2026')
+    expect(rejected.status()).toBe(401)
+
+    const openLinkAuthorization = async () => {
+      const response = await requestLinkStart(SETTINGS_LINK_PASSWORD)
+      expect(response.status()).toBe(200)
+      const { authorization_url } = await response.json() as { authorization_url: string }
+      await page.goto(authorization_url)
+      await expect(page.getByRole('heading', { name: '카카오 E2E 제공자' })).toBeVisible()
+    }
 
     const expireOAuthState = async (route: Route) => {
       const url = new URL(route.request().url())
@@ -538,9 +543,7 @@ test.describe('카카오 휴대폰 보완 가입 브라우저 E2E', () => {
       await route.continue({ url: url.toString() })
     }
     await page.route('**/__e2e__/kakao/complete?**', expireOAuthState, { times: 1 })
-    await currentPassword.fill(SETTINGS_LINK_PASSWORD)
-    await linkSection.getByRole('button', { name: '카카오 계정 연결' }).click()
-    await expect(page.getByRole('heading', { name: '카카오 E2E 제공자' })).toBeVisible()
+    await openLinkAuthorization()
     const restoredSessionPromise = page.waitForResponse((response) => (
       apiPath(response) === '/api/v1/refresh' &&
       response.request().method() === 'POST'
@@ -552,15 +555,13 @@ test.describe('카카오 휴대폰 보완 가입 브라우저 E2E', () => {
     await expect(accountRecoveryLink).toBeVisible()
     await accountRecoveryLink.click()
     await expect(page).toHaveURL('/account')
-    await expect(linkSection.getByRole('button', { name: '카카오 계정 연결' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '카카오 로그인 연결' })).toHaveCount(0)
 
-    await currentPassword.fill(SETTINGS_LINK_PASSWORD)
-    await linkSection.getByRole('button', { name: '카카오 계정 연결' }).click()
-    await expect(page.getByRole('heading', { name: '카카오 E2E 제공자' })).toBeVisible()
+    await openLinkAuthorization()
     await page.getByRole('button', { name: '내 계정 연결용 카카오 계정', exact: true }).click()
 
     await expect(page).toHaveURL('/account')
-    await expect(page.getByText('카카오 로그인이 연결되어 있습니다.')).toBeVisible()
+    await expect(page.getByRole('button', { name: '카카오 재인증 후 탈퇴' })).toBeVisible()
     const accountInfo = page.getByRole('region', { name: '회원 정보' })
     await expect(accountInfo.getByText('기존 설정 회원', { exact: true })).toBeVisible()
     await expect(accountInfo.getByText(SETTINGS_LINK_LOGIN_ID, { exact: true })).toBeVisible()
