@@ -11,7 +11,7 @@ test('새 revision의 앱·API 연결과 메뉴·정책 직접 진입이 동작�
   try {
     const home = await page.goto(target.site.origin, { waitUntil: 'domcontentloaded' })
     expect(home?.status()).toBe(200)
-    await expect(page.getByRole('heading', { name: '어떤 경매 물건을 찾으시나요?', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'AI 경매 검색', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: '전체 메뉴 열기', exact: true })).toBeVisible()
     await expect.poll(() => [...guard.bootstrapOrigins]).toEqual([target.api.origin])
 

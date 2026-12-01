@@ -39,7 +39,7 @@ type RouteTiming = {
 }
 
 const PUBLIC_ROUTES: RouteCase[] = [
-  { name: '홈', path: '/', readyText: '어떤 경매 물건을 찾으시나요?' },
+  { name: '홈', path: '/', readyText: 'AI 경매 검색' },
   { name: '로그인', path: '/login', readyText: '환영합니다' },
   { name: '회원가입', path: '/signup', readyText: '계정 만들기' },
   { name: '카카오 콜백 오류 복구', path: '/auth/kakao/callback', readyText: '카카오 로그인 확인' },

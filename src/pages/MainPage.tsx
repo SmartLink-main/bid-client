@@ -3,7 +3,7 @@ import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { correctMainSearchKeywords } from '../lib/main-search-keywords';
-import { BadgePercent, Building2, Info, Landmark, Map, Search } from 'lucide-react';
+import { ArrowRight, BadgePercent, Building2, Info, Landmark, Map } from 'lucide-react';
 
 const shortcuts = [
   { label: '법원 검색', to: '/court-search', icon: Landmark },
@@ -32,27 +32,26 @@ export default function MainPage() {
   return (
     <Layout>
       <div className="flex-grow flex flex-col items-center justify-center w-full pt-10 pb-16 md:pt-12 md:pb-20">
-        <h1 className="px-4 text-3xl md:text-5xl font-bold text-center text-balance break-keep leading-tight mb-4 tracking-tight">
-          어떤 경매 물건을 찾으시나요?
+        <h1 className="mb-3 px-4 text-center text-3xl font-bold leading-tight tracking-tight text-slate-950 text-balance break-keep md:text-5xl">
+          <span className="text-indigo-700">AI 경매 검색</span>
         </h1>
-        <p className="px-6 text-gray-500 text-center break-keep leading-relaxed mb-10 text-sm md:text-base">
-          사건번호, 법원, 소재지 등 원하는 조건으로 쉽고 빠르게 검색해 보세요.
+        <p className="mb-7 px-6 text-center text-base leading-relaxed break-keep text-slate-600">
+          어떤 경매 물건을 찾고 계세요?
         </p>
 
-        <form className="w-full max-w-3xl relative group px-4" onSubmit={handleSubmit}>
-          <div className="absolute inset-y-0 left-4 pl-5 flex items-center pointer-events-none">
-            <Search className="w-6 h-6 text-gray-400 group-focus-within:text-blue-500 transition-colors" />
-          </div>
-          <input 
+        <form className="w-[calc(100%-2rem)] max-w-[46rem] flex min-h-[72px] items-center gap-3 rounded-full border border-indigo-200 bg-white py-2 pl-3 pr-2 shadow-[0_8px_28px_rgba(99,102,241,0.12)] transition-[border-color,box-shadow] focus-within:border-indigo-400 focus-within:shadow-[0_0_0_3px_rgba(99,102,241,0.16),0_10px_30px_rgba(79,70,229,0.16)] sm:gap-4 sm:pl-4" onSubmit={handleSubmit}>
+          <input
             type="search"
             aria-label="경매 물건 검색어"
             enterKeyHint="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="w-full py-4 pl-14 pr-6 text-lg border border-gray-200 rounded-full shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-300"
+            className="min-w-0 flex-1 bg-transparent py-2 pl-2 text-base text-slate-900 outline-none placeholder:text-slate-500 sm:pl-3 sm:text-lg"
             placeholder="예: 2023타경1234, 서울중앙지방법원, 강남구 아파트"
           />
-
+          <button type="submit" aria-label="검색" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:size-13">
+            <ArrowRight aria-hidden="true" className="size-5 sm:size-6" />
+          </button>
         </form>
 
         {/* 검색어 예시 */}

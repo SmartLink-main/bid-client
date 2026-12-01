@@ -75,7 +75,7 @@ test.describe('서비스 이용약관과 개인정보처리방침', () => {
 
     await page.goto('/terms')
     await expect(page).toHaveURL('/')
-    await expect(page.getByRole('heading', { name: '어떤 경매 물건을 찾으시나요?' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'AI 경매 검색' })).toBeVisible()
     await expect(page.getByRole('heading', { name: '스마트링크 서비스 이용약관' })).toHaveCount(0)
     expect(billingApiRequests).toBe(0)
   })

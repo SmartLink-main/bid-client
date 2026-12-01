@@ -26,7 +26,7 @@ test.describe('결제 UI 비노출 브라우저 E2E', () => {
     for (const path of HIDDEN_BILLING_PATHS) {
       await page.goto(path)
       await expect(page).toHaveURL('/')
-      await expect(page.getByRole('heading', { name: '어떤 경매 물건을 찾으시나요?' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'AI 경매 검색' })).toBeVisible()
     }
 
     expect(billingApiRequests).toBe(0)

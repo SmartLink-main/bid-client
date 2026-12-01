@@ -120,7 +120,7 @@ test('NPL 메뉴와 이전 화면을 제거하고 특수물건검색을 유지�
 
   await page.goto('/npl-search')
   await expect(page).toHaveURL((url) => url.pathname === '/')
-  await expect(page.getByRole('heading', { name: '어떤 경매 물건을 찾으시나요?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'AI 경매 검색' })).toBeVisible()
   await expect(page.getByText('NPL 후보 분석', { exact: true })).toHaveCount(0)
 })
 
