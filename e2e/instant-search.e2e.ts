@@ -142,17 +142,16 @@ test('항목 클릭 후 검색 오류가 발생하면 결과 화면에서 재시
   await expect(page.getByText('조건에 맞는 물건이 없습니다.', { exact: true })).toBeVisible()
 })
 
-test('메인 검색은 Enter로 실행하고 예시 텍스트는 클릭해도 검색하지 않는다', async ({ page }) => {
+test('메인 검색은 Enter와 검색 버튼으로 실행하고 예시 텍스트는 클릭해도 검색하지 않는다', async ({ page }) => {
   await prepareApis(page)
   await page.goto('/')
-  await expect(page.getByRole('button', { name: '검색', exact: true })).toHaveCount(0)
   await page.getByLabel('경매 물건 검색어').fill('서울 아파트')
   await page.getByLabel('경매 물건 검색어').press('Enter')
   await expect(page).toHaveURL((url) => url.searchParams.get('q') === '서울 아파트')
   await page.goto('/')
   await page.getByLabel('경매 물건 검색어').fill('강남굳 아파드')
   const correctedSearch = searchRequest(page, '/api/v1/search')
-  await page.getByLabel('경매 물건 검색어').press('Enter')
+  await page.getByRole('button', { name: '검색', exact: true }).click()
   expect(new URL((await correctedSearch).url()).searchParams.get('q')).toBe('강남구 아파트')
   await page.goto('/')
   await page.getByText('# 2026타경1234', { exact: true }).click()
