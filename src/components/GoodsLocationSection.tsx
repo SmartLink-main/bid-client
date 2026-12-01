@@ -9,7 +9,7 @@ export default function GoodsLocationSection({ location, address }: {
 }) {
   const links = goodsLocationLinks(location)
   return (
-    <section aria-labelledby="goods-location-heading" className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <section aria-labelledby="goods-location-heading" className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
       <h2 id="goods-location-heading" className="text-base font-extrabold text-slate-900">위치 확인</h2>
       <p className="mt-1 flex items-start gap-2 text-sm leading-5 text-slate-600"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{address || '주소 미확인'}</p>
       {links ? (

@@ -3,10 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowLeft,
-  CalendarDays,
-  Gavel,
   Loader2,
-  MapPin,
   RefreshCw,
 } from 'lucide-react'
 import Layout from '../components/Layout'
@@ -60,8 +57,9 @@ function displayValue(value: unknown, fallback = '-') {
   return fallback
 }
 
-function displayAmount(text: string | null | undefined, amount: number | null | undefined) {
-  return hasValue(text) ? displayValue(text) : formatMoney(amount)
+function displayAmount(text: string | null | undefined, amount: number | null | undefined, fallback = '-') {
+  const value = hasValue(text) ? displayValue(text) : formatMoney(amount)
+  return value === '-' ? fallback : value
 }
 
 function SectionCard({
@@ -76,12 +74,12 @@ function SectionCard({
   children: ReactNode
 }) {
   return (
-    <section id={id} className="scroll-mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+    <section id={id} className="scroll-mt-6 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
       <div>
-        <h2 className="text-lg font-extrabold text-slate-900">{title}</h2>
+        <h2 className="text-base font-extrabold text-slate-900">{title}</h2>
         {description && <p className="mt-1 text-sm leading-6 text-gray-500">{description}</p>}
       </div>
-      <div className="mt-5">{children}</div>
+      <div className="mt-3">{children}</div>
     </section>
   )
 }
@@ -185,7 +183,7 @@ function PhotoCard({ photo, index }: { photo: GoodsPhoto; index: number }) {
   const source = baseSource
 
   return (
-    <article className="w-[85%] shrink-0 snap-start overflow-hidden rounded-lg border border-gray-200 bg-slate-50 sm:w-80 lg:w-96">
+    <article className="w-40 shrink-0 snap-start overflow-hidden rounded-lg border border-gray-200 bg-slate-50 sm:w-48">
       {source ? (
         <PhotoImage
           key={`${source}:${attempt}`}
@@ -213,7 +211,7 @@ function PhotoGrid({ photos }: { photos: GoodsPhoto[] }) {
       role="region"
       aria-label="물건 사진 목록"
       tabIndex={0}
-      className="flex w-full min-w-0 snap-x snap-proximity gap-4 overflow-x-auto overscroll-x-contain pb-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+      className="flex w-full min-w-0 snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain pb-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
     >
       {photos.slice(0, visibleCount).map((photo, index) => (
         <PhotoCard
@@ -224,7 +222,7 @@ function PhotoGrid({ photos }: { photos: GoodsPhoto[] }) {
       ))}
       {visibleCount < photos.length && (
         <button type="button" onClick={() => setVisibleCount(count => count + 3)}
-          className="min-w-36 shrink-0 rounded-lg border border-gray-200 bg-white px-4 py-6 text-sm font-bold text-indigo-700">
+          className="min-w-28 shrink-0 rounded-lg border border-gray-200 bg-white px-4 py-6 text-sm font-bold text-indigo-700">
           사진 더 보기 ({photos.length - visibleCount}장)
         </button>
       )}
@@ -319,6 +317,14 @@ export default function GoodsDetailPage() {
   const caseSection = detail?.case
   const progress = detail?.progress
   const hearings = detail?.sale_hearings
+  const failedCount = hearings?.items.filter(
+    hearing => hearing.hearing_result_name === '유찰' || hearing.hearing_goods_status_name === '유찰',
+  ).length
+  const appraisalAmount = summary?.appraisal_amount
+  const lowestPrice = summary?.lowest_sale_price
+  const lowestPriceRatio = appraisalAmount != null && appraisalAmount > 0 && lowestPrice != null
+    ? (lowestPrice / appraisalAmount).toLocaleString('ko-KR', { style: 'percent', maximumFractionDigits: 1 })
+    : null
   const appraisal = detail?.appraisal
   const building = detail?.building
   const tenants = detail?.tenants
@@ -330,8 +336,8 @@ export default function GoodsDetailPage() {
 
   return (
     <Layout>
-      <div className="w-full flex-grow bg-slate-50 px-4 py-5 md:py-6">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+      <div className="w-full flex-grow bg-slate-50 px-3 py-3 sm:px-4">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2.5">
           <Link
             to={searchReturnTo}
             className="inline-flex w-fit items-center gap-2 text-sm font-bold text-slate-600 hover:text-indigo-700"
@@ -367,8 +373,8 @@ export default function GoodsDetailPage() {
 
           {hasUsableResponse && summary && detail && (
             <>
-              <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
+              <section className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+                <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-indigo-700">
                       <span>{displayValue(summary.court_name)}</span>
@@ -378,40 +384,65 @@ export default function GoodsDetailPage() {
                         <span className="rounded-md bg-indigo-50 px-2 py-1">{summary.goods_type_name}</span>
                       )}
                     </div>
-                    <h1 className="mt-3 break-words text-base font-bold text-slate-700 md:text-lg">
+                    <h1 className="mt-2 break-words text-sm font-bold text-slate-700">
                       {displayValue(summary.title, `물건 ${auctionGoodsId ?? ''}`)}
                     </h1>
-                    <p className="mt-2 flex items-start gap-2 text-lg font-bold leading-7 text-slate-900 md:text-xl">
-                      <MapPin aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-gray-400" />
-                      <span className="min-w-0 break-words">{displayValue(summary.address, '주소 정보 없음')}</span>
+                  </div>
+                  <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+                    <p className="break-words text-base font-bold leading-snug text-slate-900">
+                      {displayValue(summary.address, '주소 정보 없음')}
                     </p>
-                  </div>
-                  <div className="flex min-w-0 flex-col items-stretch gap-3">
-                    {auctionGoodsId && (
-                      <FavoriteToggleButton auctionGoodsId={auctionGoodsId} className="w-full" />
+                    <dl className="mt-3 border-t border-gray-100 pt-2">
+                      <div>
+                        <dt className="text-xs font-bold text-slate-500">
+                          {scheduleLabels?.date}
+                        </dt>
+                        <dd className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-extrabold text-slate-900">
+                          <span>{displayValue(summary.sale_date_text || summary.sale_date, '미확인')}</span>
+                          {failedCount != null && <span className="text-xs text-slate-600">유찰 {failedCount}회</span>}
+                          {lowestPriceRatio && (
+                            <span aria-label={`감정가 대비 최저매각가격 ${lowestPriceRatio}`} className="text-xs text-slate-600">
+                              {lowestPriceRatio}
+                            </span>
+                          )}
+                          {summary.sale_schedule_status === 'upcoming' && summary.sale_date && (
+                            <span className="text-xs font-bold text-indigo-600">
+                              {formatAuctionCountdown(summary.sale_date, getKoreanDateKey())}
+                            </span>
+                          )}
+                        </dd>
+                      </div>
+                    </dl>
+                    {scheduleLabels?.notice && (
+                      <p role="status" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+                        {scheduleLabels.notice}
+                      </p>
                     )}
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <div className="rounded-lg bg-slate-50 p-4">
-                        <div className="text-xs font-bold text-gray-400">감정가</div>
-                        <div className="mt-1 text-lg font-extrabold text-slate-900">
-                          {displayAmount(summary.appraisal_amount_text, summary.appraisal_amount)}
-                        </div>
-                      </div>
-                      <div className="rounded-lg bg-blue-50 p-4">
-                        <div className="text-xs font-bold text-blue-500">{scheduleLabels?.price}</div>
-                        <div className="mt-1 text-lg font-extrabold text-blue-900">
-                          {displayAmount(summary.lowest_sale_price_text, summary.lowest_sale_price)}
-                        </div>
-                      </div>
-                      <div className="rounded-lg bg-slate-50 p-4">
-                        <div className="text-xs font-bold text-gray-400">{scheduleLabels?.deposit}</div>
-                        <div className="mt-1 text-lg font-extrabold text-slate-900">
-                          {displayAmount(summary.bid_deposit_amount_text, summary.bid_deposit_amount)}
-                        </div>
-                        <p className="mt-1 text-xs font-bold text-gray-400">보증금률 {displayValue(summary.bid_deposit_rate_text)}</p>
-                      </div>
-                    </div>
                   </div>
+                  <div className="w-fit min-w-0 max-w-full lg:col-start-2 lg:row-start-1">
+                    <GoodsAiSummary
+                      key={auctionGoodsId}
+                      priceLabel={scheduleLabels?.price ?? '최저매각가격'}
+                      price={displayAmount(summary.lowest_sale_price_text, summary.lowest_sale_price, '미확인')}
+                      dateLabel={scheduleLabels?.date ?? '매각기일'}
+                      date={displayValue(summary.sale_date_text || summary.sale_date, '미확인')}
+                      tenantCount={tenants?.items.length ?? 0}
+                      favoriteAction={auctionGoodsId ? <FavoriteToggleButton auctionGoodsId={auctionGoodsId} /> : undefined}
+                      specialCondition={displayValue(risks?.special_condition_text, '미확인')}
+                    />
+                  </div>
+                  <dl className="grid lg:col-start-2 lg:row-start-2 w-fit max-w-full grid-cols-[auto_minmax(0,1fr)] self-start">
+                    {[
+                      { label: '감정가', amount: displayAmount(summary.appraisal_amount_text, summary.appraisal_amount) },
+                      { label: scheduleLabels?.price, amount: displayAmount(summary.lowest_sale_price_text, summary.lowest_sale_price), highlighted: true },
+                      { label: scheduleLabels?.deposit, amount: displayAmount(summary.bid_deposit_amount_text, summary.bid_deposit_amount) },
+                    ].map(({ label, amount, highlighted }) => (
+                      <div key={label} className={`col-span-2 grid grid-cols-subgrid items-baseline gap-x-4 border-b border-slate-200 py-1.5 first:pt-0 last:border-b-0 ${highlighted ? 'text-blue-900' : 'text-slate-900'}`}>
+                        <dt className="text-xs font-bold">{label}</dt>
+                        <dd className="break-words text-right text-sm font-extrabold tabular-nums">{amount}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
               </section>
 
@@ -421,42 +452,7 @@ export default function GoodsDetailPage() {
                 <PhotoGrid key={detail.auction_goods_id} photos={orderGoodsPhotos(detail.photos?.items ?? [], detail.auction_goods_id)} />
               </SectionCard>
 
-              <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)_minmax(0,1.35fr)]">
-                <div className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-                  <dl className={`grid flex-1 content-between gap-4 sm:grid-cols-2 md:grid-cols-1 ${scheduleLabels?.notice ? 'lg:grid-cols-2' : ''}`}>
-                    <div className="relative pl-6">
-                      <dt className="text-xs font-bold text-slate-500">
-                        <Gavel aria-hidden="true" className="absolute left-0 top-0.5 h-4 w-4 text-indigo-600" />
-                        입찰 방식 · 상태
-                      </dt>
-                      <dd className="mt-1 break-words text-sm font-extrabold text-slate-900">
-                        {displayValue(summary.bid_division_name)} · {displayValue(summary.goods_status_name)}
-                      </dd>
-                    </div>
-                    <div className="relative pl-6">
-                      <dt className="text-xs font-bold text-slate-500">
-                        <CalendarDays aria-hidden="true" className="absolute left-0 top-0.5 h-4 w-4 text-indigo-600" />
-                        {scheduleLabels?.date}
-                      </dt>
-                      <dd className="mt-1 break-words text-sm font-extrabold text-slate-900">
-                        {displayValue(summary.sale_date_text || summary.sale_date, '미확인')}
-                        {summary.sale_schedule_status === 'upcoming' && summary.sale_date && (
-                          <span className="ml-2 text-xs font-bold text-indigo-600">
-                            {formatAuctionCountdown(summary.sale_date, getKoreanDateKey())}
-                          </span>
-                        )}
-                      </dd>
-                    </div>
-                  </dl>
-                  {scheduleLabels?.notice && (
-                    <p role="status" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
-                      {scheduleLabels.notice}
-                    </p>
-                  )}
-                </div>
-                <GoodsLocationSection location={detail.location} address={summary.address} />
-                <GoodsAiSummary />
-              </div>
+              <GoodsLocationSection location={detail.location} address={summary.address} />
 
               {auctionGoodsId && (
                 <GoodsCommentsSection
@@ -490,7 +486,7 @@ export default function GoodsDetailPage() {
                       {caseSection.parties.length > 0 ? (
                         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                           {caseSection.parties.map((party, index) => (
-                            <div key={`${party.party_sequence ?? index}-${party.party_name ?? ''}`} className="rounded-lg bg-slate-50 p-4">
+                            <div key={`${party.party_sequence ?? index}-${party.party_name ?? ''}`} className="rounded-lg bg-slate-50 p-2.5">
                               <p className="text-xs font-bold text-gray-400">{displayValue(party.party_division_name, '구분 없음')}</p>
                               <p className="mt-1 font-extrabold text-slate-800">{displayValue(party.party_name, '성명 정보 없음')}</p>
                             </div>
@@ -577,7 +573,7 @@ export default function GoodsDetailPage() {
                 ) : <EmptyMessage>진행 일정 정보가 없습니다.</EmptyMessage>}
               </SectionCard>
 
-              <details key={detail.auction_goods_id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm md:p-6">
+              <details key={detail.auction_goods_id} className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
                 <summary className="cursor-pointer text-lg font-extrabold text-slate-900">
                   매각기일 이력
                   <span className="mt-1 block text-sm font-normal leading-6 text-gray-500">
@@ -676,7 +672,7 @@ export default function GoodsDetailPage() {
                       {building.floors.length > 0 ? (
                         <div className="mt-3 grid gap-3 md:grid-cols-2">
                           {building.floors.map((floor, index) => (
-                            <article key={`${floor.display_order ?? index}-${floor.floor_name ?? ''}`} className="rounded-lg bg-slate-50 p-4">
+                            <article key={`${floor.display_order ?? index}-${floor.floor_name ?? ''}`} className="rounded-lg bg-slate-50 p-2.5">
                               <h4 className="font-extrabold text-slate-900">{displayValue(floor.floor_name, `층 ${index + 1}`)}</h4>
                               <p className="mt-1 text-sm text-gray-600">{[floor.usage_text, floor.structure_name].filter(Boolean).join(' · ') || '-'}</p>
                               <p className="mt-2 text-xs font-bold text-gray-400">
@@ -820,7 +816,7 @@ export default function GoodsDetailPage() {
                 {detail.unsupported_sections.length ? (
                   <div className="grid gap-3 md:grid-cols-3">
                     {detail.unsupported_sections.map((unsupported) => (
-                      <article key={unsupported.section} className="rounded-lg border border-gray-200 bg-slate-50 p-4">
+                      <article key={unsupported.section} className="rounded-lg border border-gray-200 bg-slate-50 p-2.5">
                         <h3 className="font-extrabold text-slate-900">{unsupported.section}</h3>
                         <p className="mt-2 text-sm leading-6 text-gray-600">{unsupported.reason}</p>
                       </article>

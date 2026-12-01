@@ -11,8 +11,8 @@ function areaDisplay(area: GoodsSaleAreaValue) {
   if (sqm == null || pyeong == null) return '미확인'
   const format = (value: number) => value.toLocaleString('ko-KR', { maximumFractionDigits: 4 })
   const text = partial
-    ? `${format(pyeong)}평 (${format(sqm)}㎡)`
-    : `${area.pyeong_text || `${format(pyeong)}평`} (${area.sqm_text || `${format(sqm)}㎡`})`
+    ? `${format(sqm)}㎡ (${format(pyeong)}평)`
+    : `${area.sqm_text || `${format(sqm)}㎡`} (${area.pyeong_text || `${format(pyeong)}평`})`
   return partial ? `확인된 소계 ${text}` : text
 }
 
@@ -30,20 +30,20 @@ function AreaValue({ area }: { area: GoodsSaleAreaValue }) {
 // 공부·매각목록 면적은 건축물대장의 대지·건축·연면적과 따로 제공한다.
 export default function GoodsSaleAreasSection({ areas }: { areas?: SaleAreas }) {
   return (
-    <section aria-labelledby="sale-areas-heading" className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm md:px-5">
-      <h2 id="sale-areas-heading" className="text-lg font-extrabold text-slate-900">매각목록 면적</h2>
-      <p className="mt-1 text-sm leading-6 text-gray-500">
+    <section aria-labelledby="sale-areas-heading" className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+      <h2 id="sale-areas-heading" className="text-base font-extrabold text-slate-900">매각목록 면적</h2>
+      <p className="mt-1 text-xs leading-5 text-gray-500">
         공부·매각목록의 기재 면적에 매각 지분과 포함·제외 조건을 적용합니다. 실측면적은 반영하지 않습니다.
       </p>
       {areas?.available ? (
-        <div className="mt-3 space-y-2">
-          <dl className="grid gap-4 sm:grid-cols-3">
+        <div className="mt-2 space-y-1.5">
+          <dl className="grid gap-2 sm:grid-cols-3">
             {[
               ['토지·대지권 합계', areas.land],
               ['본건 건물', areas.main_building],
               ['건물·제시외 포함 합계', areas.listed_total],
             ].map(([label, value]) => (
-              <div key={label as string} className="rounded-lg bg-slate-50 px-4 py-2.5">
+              <div key={label as string} className="rounded-lg bg-slate-50 px-2.5 py-1.5">
                 <dt className="text-xs font-bold text-gray-500">{label as string}</dt>
                 <dd className="mt-1 break-words text-sm font-extrabold leading-5 text-slate-900">
                   <AreaValue area={value as GoodsSaleAreaValue} />
@@ -51,38 +51,8 @@ export default function GoodsSaleAreasSection({ areas }: { areas?: SaleAreas }) 
               </div>
             ))}
           </dl>
-          <details>
-            <summary className="cursor-pointer text-sm font-bold text-indigo-700">면적 구분별 보기</summary>
-            <div className="mt-3 overflow-x-auto rounded-lg border border-gray-200">
-              <table className="w-full text-left text-sm" aria-label="매각목록 면적 구분">
-                <thead className="bg-slate-50 text-xs font-bold text-gray-500">
-                  <tr><th scope="col" className="px-4 py-3">구분</th><th scope="col" className="px-4 py-3">면적</th></tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {[
-                    ['토지 필지', areas.land_parcel],
-                    ['대지권', areas.land_rights],
-                    ['본건 건물', areas.main_building],
-                    ['공유 부분', areas.shared_building],
-                    ['제시외 건물', areas.extra_building],
-                    ['제시외 시설', areas.extra_facility],
-                    ['건물·제시외 포함 합계', areas.listed_total],
-                  ].map(([label, value]) => (
-                    <tr key={label as string}>
-                      <th scope="row" className="px-4 py-3 font-bold text-slate-700">{label as string}</th>
-                      <td className="px-4 py-3 text-slate-700"><AreaValue area={value as GoodsSaleAreaValue} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-2 text-xs leading-5 text-gray-500">
-              포함 합계는 본건과 매각에 포함된 제시외 건물·시설의 기재 면적을 합한 값입니다. 공유 부분은 따로 표시합니다.
-              미확인 부분이 있으면 전체 합계 대신 확인된 소계만 표시합니다.
-            </p>
-          </details>
-          <details>
-            <summary className="cursor-pointer text-sm font-bold text-indigo-700">목록별 면적·지분</summary>
+          <section aria-labelledby="sale-area-components-heading" className="pt-1">
+            <h3 id="sale-area-components-heading" className="text-sm font-bold text-slate-900">목록별 면적·지분</h3>
             {(areas.components ?? []).length > 0 ? (
               <>
                 <div className="mt-3 overflow-x-auto rounded-lg border border-gray-200" role="region" aria-label="목록별 면적·지분 표 가로 스크롤" tabIndex={0}>
@@ -126,6 +96,36 @@ export default function GoodsSaleAreasSection({ areas }: { areas?: SaleAreas }) 
             ) : (
               <p className="mt-3 text-sm text-gray-500">수집된 목록별 면적·지분이 없습니다.</p>
             )}
+          </section>
+          <details>
+            <summary className="cursor-pointer text-sm font-bold text-indigo-700">면적 구분별 보기</summary>
+            <div className="mt-3 overflow-x-auto rounded-lg border border-gray-200">
+              <table className="w-full text-left text-sm" aria-label="매각목록 면적 구분">
+                <thead className="bg-slate-50 text-xs font-bold text-gray-500">
+                  <tr><th scope="col" className="px-4 py-3">구분</th><th scope="col" className="px-4 py-3">면적</th></tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {[
+                    ['토지 필지', areas.land_parcel],
+                    ['대지권', areas.land_rights],
+                    ['본건 건물', areas.main_building],
+                    ['공유 부분', areas.shared_building],
+                    ['제시외 건물', areas.extra_building],
+                    ['제시외 시설', areas.extra_facility],
+                    ['건물·제시외 포함 합계', areas.listed_total],
+                  ].map(([label, value]) => (
+                    <tr key={label as string}>
+                      <th scope="row" className="px-4 py-3 font-bold text-slate-700">{label as string}</th>
+                      <td className="px-4 py-3 text-slate-700"><AreaValue area={value as GoodsSaleAreaValue} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-gray-500">
+              포함 합계는 본건과 매각에 포함된 제시외 건물·시설의 기재 면적을 합한 값입니다. 공유 부분은 따로 표시합니다.
+              미확인 부분이 있으면 전체 합계 대신 확인된 소계만 표시합니다.
+            </p>
           </details>
         </div>
       ) : (
