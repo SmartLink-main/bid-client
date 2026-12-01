@@ -415,6 +415,12 @@ export default function GoodsDetailPage() {
                 </div>
               </section>
 
+              <GoodsSaleAreasSection areas={detail.sale_areas} />
+
+              <SectionCard title="물건 사진" description="이 물건에 연결된 법원 수집 사진입니다.">
+                <PhotoGrid key={detail.auction_goods_id} photos={orderGoodsPhotos(detail.photos?.items ?? [], detail.auction_goods_id)} />
+              </SectionCard>
+
               <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)_minmax(0,1.35fr)]">
                 <div className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
                   <dl className={`grid flex-1 content-between gap-4 sm:grid-cols-2 md:grid-cols-1 ${scheduleLabels?.notice ? 'lg:grid-cols-2' : ''}`}>
@@ -451,12 +457,6 @@ export default function GoodsDetailPage() {
                 <GoodsLocationSection location={detail.location} address={summary.address} />
                 <GoodsAiSummary />
               </div>
-
-              <GoodsSaleAreasSection areas={detail.sale_areas} />
-
-              <SectionCard title="물건 사진" description="이 물건에 연결된 법원 수집 사진입니다.">
-                <PhotoGrid key={detail.auction_goods_id} photos={orderGoodsPhotos(detail.photos?.items ?? [], detail.auction_goods_id)} />
-              </SectionCard>
 
               {auctionGoodsId && (
                 <GoodsCommentsSection
