@@ -19,7 +19,7 @@ import {
   type AuctionSearchParams,
 } from '../lib/auction'
 import { formatAreaPyeong, formatAuctionCountdown, formatMoney, formatMonthDay, formatNumber, getKoreanDateKey, getText } from '../lib/format'
-import { getApiUrl, getKoreanErrorMessage } from '../lib/api'
+import { getKoreanErrorMessage } from '../lib/api'
 import {
   DEFAULT_SEARCH_RESULT_LIMIT,
   getLastSearchResultOffset,
@@ -168,7 +168,7 @@ const ResultCard = memo(function ResultCard({
   const { cardRef, caseNumber, photoUrl, status, retry } = useSearchResultPreview(goods, previewCache)
 
   return (
-    <article ref={cardRef} className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-2.5 rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4 sm:p-4">
+    <article ref={cardRef} className="group/card relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-2.5 rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition-colors hover:border-indigo-300 focus-within:border-indigo-400 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4 sm:p-4 [&_button]:relative [&_button]:z-20">
       <SearchResultPhoto key={photoUrl || 'pending'} source={photoUrl} status={status} onRetry={retry} />
       <div className="contents lg:grid lg:min-w-0 lg:grid-cols-[5rem_minmax(0,1fr)_auto] lg:items-center lg:gap-3">
         <div role="group" aria-label="물건 용도" className="flex h-full min-h-[5.5rem] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1 text-center lg:min-h-0">
@@ -226,30 +226,14 @@ const ResultCard = memo(function ResultCard({
           </div>
           <div className="flex flex-wrap gap-2 lg:justify-end">
             <Link
-              to={`/schedules/${goods.schedule_id}`}
-              className="rounded-lg border border-indigo-200 px-3 py-2 text-sm font-bold text-indigo-700 transition-colors hover:bg-indigo-50"
-            >
-              공고 상세
-            </Link>
-            {goods.page_url && (
-              <a
-                href={getApiUrl(goods.page_url)}
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50"
-              >
-                공고 페이지
-              </a>
-            )}
-            <Link
               to={{
                 pathname: `/goods/${goods.auction_goods_id}`,
                 search: new URLSearchParams({ search_return_to: searchReturnTo }).toString(),
               }}
-              className="group inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-extrabold text-white transition-colors hover:bg-indigo-700"
+              className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-extrabold text-white transition-colors group-hover/card:bg-indigo-700 after:absolute after:inset-0 after:z-10 after:rounded-lg after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-indigo-600 focus-visible:after:ring-offset-2"
             >
               상세보기
-              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              <ChevronRight className="h-4 w-4 transition-transform group-hover/card:translate-x-0.5" />
             </Link>
           </div>
         </div>
