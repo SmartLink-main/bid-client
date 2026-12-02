@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   AlertCircle,
@@ -242,6 +242,13 @@ export default function GoodsDetailPage() {
     status: 'loading',
   })
   const [retryKey, setRetryKey] = useState(0)
+  const [tenantComparison, setTenantComparison] = useState<{
+    document: NonNullable<GoodsDetailResponse['documents']>['items'][number]
+    results: ('O' | 'X' | '미확인')[]
+  }>()
+  const handleTenantComparison = useCallback((document: NonNullable<GoodsDetailResponse['documents']>['items'][number], results: ('O' | 'X' | '미확인')[]) => {
+    setTenantComparison({ document, results })
+  }, [])
 
   useEffect(() => {
     let isActive = true
@@ -329,6 +336,9 @@ export default function GoodsDetailPage() {
   const building = detail?.building
   const tenants = detail?.tenants
   const previewTenantDocument = detail?.documents?.items.find(document => document.document_type === 'sale_specification')
+  const tenantIndicators = tenantComparison?.document === previewTenantDocument
+    ? [...new Set(tenantComparison?.results.filter(result => result !== '미확인'))].join(' · ')
+    : ''
   const registry = detail?.registry_rights
   const risks = detail?.risk_notices
   const nearbySales = detail?.nearby_sales
@@ -434,6 +444,15 @@ export default function GoodsDetailPage() {
                     </dl>
                     <GoodsSaleAreasSummary areas={detail.sale_areas} />
                   </div>
+                  {tenantIndicators && (
+                    <dl
+                      className="flex items-baseline gap-x-4 text-slate-900 lg:col-start-2 xl:col-start-3 xl:row-start-2"
+                      title="명세서상 전입일이 최선순위 설정일보다 빠르면 O, 늦으면 X입니다. 실제 대항력은 별도 확인이 필요합니다."
+                    >
+                      <dt className="text-xs font-bold">임차인 대항력</dt>
+                      <dd className="text-sm font-extrabold">{tenantIndicators}</dd>
+                    </dl>
+                  )}
                   <div className="row-start-1 w-fit min-w-0 max-w-full lg:col-start-2 lg:justify-self-end xl:col-start-3">
                     <GoodsAiSummary
                       key={auctionGoodsId}
@@ -693,7 +712,7 @@ export default function GoodsDetailPage() {
               <SectionCard title="임차인 현황" description="점유, 전입, 확정일자, 배당요구와 임대차 금액 정보입니다.">
                 {previewTenantDocument && (
                   <div className="mb-5">
-                    <SaleSpecificationTenantDates key={previewTenantDocument.document_id} goodsId={detail.auction_goods_id} document={previewTenantDocument} />
+                    <SaleSpecificationTenantDates key={previewTenantDocument.document_id} goodsId={detail.auction_goods_id} document={previewTenantDocument} onCompare={handleTenantComparison} />
                   </div>
                 )}
                 {tenants ? (

@@ -13,6 +13,14 @@ type Result = {
 
 const unknown = '미확인'
 
+function comparisonDate(value: string) {
+  const match = value.match(/^(\d{4})\s*[.-]\s*(\d{1,2})\s*[.-]\s*(\d{1,2})(?!\d)/)
+  if (!match) return null
+  const iso = match.slice(1).map(part => part.padStart(2, '0')).join('-')
+  const date = new Date(iso)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : null
+}
+
 async function readSpecification(goodsId: number, document: GoodsDocument, signal: AbortSignal): Promise<Result> {
   const blob = await fetchGoodsDocument(goodsId, document, signal)
   const pdfjs = await import('pdfjs-dist')
@@ -99,7 +107,13 @@ async function readSpecification(goodsId: number, document: GoodsDocument, signa
   }
 }
 
-export default function SaleSpecificationTenantDates({ goodsId, document }: { goodsId: number; document: GoodsDocument }) {
+type DateComparison = 'O' | 'X' | '미확인'
+
+export default function SaleSpecificationTenantDates({ goodsId, document, onCompare }: {
+  goodsId: number
+  document: GoodsDocument
+  onCompare: (document: GoodsDocument, results: DateComparison[]) => void
+}) {
   const [dates, setDates] = useState<Result | null>()
 
   useEffect(() => {
@@ -117,6 +131,17 @@ export default function SaleSpecificationTenantDates({ goodsId, document }: { go
       controller.abort()
     }
   }, [goodsId, document])
+
+  useEffect(() => {
+    if (dates === undefined) return
+    const priority = dates && comparisonDate(dates.priority)
+    const results = dates?.rows.map(({ moveIn }) => {
+      const date = comparisonDate(moveIn)
+      if (!priority || !date || priority === date) return unknown
+      return date < priority ? 'O' : 'X'
+    }) ?? []
+    onCompare(document, results)
+  }, [dates, document, onCompare])
 
   return (
     <div className="rounded-lg border border-gray-200 p-4">
