@@ -11,7 +11,7 @@ import FavoriteToggleButton from '../components/FavoriteToggleButton'
 import GoodsCommentsSection from '../components/GoodsCommentsSection'
 import GoodsDocumentsSection from '../components/GoodsDocumentsSection'
 import SaleSpecificationTenantDates from '../components/SaleSpecificationTenantDates'
-import GoodsSaleAreasSection from '../components/GoodsSaleAreasSection'
+import GoodsSaleAreasSection, { GoodsSaleAreasSummary } from '../components/GoodsSaleAreasSection'
 import GoodsLocationSection from '../components/GoodsLocationSection'
 import GoodsAiSummary from '../components/GoodsAiSummary'
 import GoodsAppraisalContent from '../components/GoodsAppraisalContent'
@@ -374,7 +374,7 @@ export default function GoodsDetailPage() {
           {hasUsableResponse && summary && detail && (
             <>
               <section className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
-                <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+                <div className="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_auto_16.5rem] xl:gap-x-5">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-indigo-700">
                       <span>{displayValue(summary.court_name)}</span>
@@ -419,7 +419,22 @@ export default function GoodsDetailPage() {
                       </p>
                     )}
                   </div>
-                  <div className="w-fit min-w-0 max-w-full lg:col-start-2 lg:row-start-1">
+                  <div className="flex min-w-0 flex-wrap items-start gap-x-6 gap-y-3 lg:col-start-2 lg:row-start-2">
+                    <dl className="grid w-fit max-w-full grid-cols-[auto_minmax(0,1fr)] self-start">
+                      {[
+                        { label: '감정가', amount: displayAmount(summary.appraisal_amount_text, summary.appraisal_amount) },
+                        { label: scheduleLabels?.price, amount: displayAmount(summary.lowest_sale_price_text, summary.lowest_sale_price), highlighted: true },
+                        { label: scheduleLabels?.deposit, amount: displayAmount(summary.bid_deposit_amount_text, summary.bid_deposit_amount) },
+                      ].map(({ label, amount, highlighted }) => (
+                        <div key={label} className={`col-span-2 grid grid-cols-subgrid items-baseline gap-x-4 border-b border-slate-200 py-1.5 first:pt-0 last:border-b-0 ${highlighted ? 'text-blue-900' : 'text-slate-900'}`}>
+                          <dt className="text-xs font-bold">{label}</dt>
+                          <dd className="break-words text-right text-sm font-extrabold tabular-nums">{amount}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <GoodsSaleAreasSummary areas={detail.sale_areas} />
+                  </div>
+                  <div className="row-start-1 w-fit min-w-0 max-w-full lg:col-start-2 lg:justify-self-end xl:col-start-3">
                     <GoodsAiSummary
                       key={auctionGoodsId}
                       priceLabel={scheduleLabels?.price ?? '최저매각가격'}
@@ -431,18 +446,6 @@ export default function GoodsDetailPage() {
                       specialCondition={displayValue(risks?.special_condition_text, '미확인')}
                     />
                   </div>
-                  <dl className="grid lg:col-start-2 lg:row-start-2 w-fit max-w-full grid-cols-[auto_minmax(0,1fr)] self-start">
-                    {[
-                      { label: '감정가', amount: displayAmount(summary.appraisal_amount_text, summary.appraisal_amount) },
-                      { label: scheduleLabels?.price, amount: displayAmount(summary.lowest_sale_price_text, summary.lowest_sale_price), highlighted: true },
-                      { label: scheduleLabels?.deposit, amount: displayAmount(summary.bid_deposit_amount_text, summary.bid_deposit_amount) },
-                    ].map(({ label, amount, highlighted }) => (
-                      <div key={label} className={`col-span-2 grid grid-cols-subgrid items-baseline gap-x-4 border-b border-slate-200 py-1.5 first:pt-0 last:border-b-0 ${highlighted ? 'text-blue-900' : 'text-slate-900'}`}>
-                        <dt className="text-xs font-bold">{label}</dt>
-                        <dd className="break-words text-right text-sm font-extrabold tabular-nums">{amount}</dd>
-                      </div>
-                    ))}
-                  </dl>
                 </div>
               </section>
 

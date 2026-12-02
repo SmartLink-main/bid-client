@@ -27,6 +27,27 @@ function AreaValue({ area }: { area: GoodsSaleAreaValue }) {
   )
 }
 
+export function GoodsSaleAreasSummary({ areas }: { areas?: SaleAreas }) {
+  if (!areas?.available) return null
+
+  const rows = [
+    { label: '토지·대지권 합계', area: areas.land },
+    { label: '본건 건물', area: areas.main_building },
+    { label: '건물·제시외 포함 합계', area: areas.listed_total },
+  ]
+
+  return (
+    <dl aria-label="매각목록 면적 요약" className="grid w-fit max-w-full grid-cols-[auto_minmax(0,1fr)] self-start">
+      {rows.map(({ label, area }) => (
+        <div key={label} className="col-span-2 grid grid-cols-subgrid items-baseline gap-x-4 border-b border-slate-200 py-1.5 first:pt-0 last:border-b-0">
+          <dt className="text-xs font-bold text-slate-900">{label}</dt>
+          <dd className="break-words text-right text-sm font-extrabold tabular-nums text-slate-900"><AreaValue area={area} /></dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 // 공부·매각목록 면적은 건축물대장의 대지·건축·연면적과 따로 제공한다.
 export default function GoodsSaleAreasSection({ areas }: { areas?: SaleAreas }) {
   return (
@@ -37,20 +58,6 @@ export default function GoodsSaleAreasSection({ areas }: { areas?: SaleAreas }) 
       </p>
       {areas?.available ? (
         <div className="mt-2 space-y-1.5">
-          <dl className="grid gap-2 sm:grid-cols-3">
-            {[
-              ['토지·대지권 합계', areas.land],
-              ['본건 건물', areas.main_building],
-              ['건물·제시외 포함 합계', areas.listed_total],
-            ].map(([label, value]) => (
-              <div key={label as string} className="rounded-lg bg-slate-50 px-2.5 py-1.5">
-                <dt className="text-xs font-bold text-gray-500">{label as string}</dt>
-                <dd className="mt-1 break-words text-sm font-extrabold leading-5 text-slate-900">
-                  <AreaValue area={value as GoodsSaleAreaValue} />
-                </dd>
-              </div>
-            ))}
-          </dl>
           <section aria-labelledby="sale-area-components-heading" className="pt-1">
             <h3 id="sale-area-components-heading" className="text-sm font-bold text-slate-900">목록별 면적·지분</h3>
             {(areas.components ?? []).length > 0 ? (
