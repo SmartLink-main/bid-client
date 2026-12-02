@@ -474,7 +474,7 @@ export default function GoodsDetailPage() {
                 <PhotoGrid key={detail.auction_goods_id} photos={orderGoodsPhotos(detail.photos?.items ?? [], detail.auction_goods_id)} />
               </SectionCard>
 
-              <GoodsLocationSection location={detail.location} address={summary.address} />
+              <GoodsLocationSection location={detail.location} address={summary.address} roadAddress={caseSection?.road_address} />
 
               {auctionGoodsId && (
                 <GoodsCommentsSection
